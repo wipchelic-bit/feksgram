@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.webmanifest">
+<title>feksgram — Bot Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1421;--panel:#151f30;--panel2:#1b2940;--line:#293850;--muted:#91a2ba;--text:#f4f7fb;--blue:#3390ec;--green:#32c48d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101827ee;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px;letter-spacing:-.5px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#43a5ff,#176ac5);display:grid;place-items:center;font-size:19px}
+main{max-width:760px;margin:auto;padding:20px 16px 100px}.eyebrow{font-size:11px;letter-spacing:1.5px;color:#91a2ba;font-weight:700}
+h1{font-size:27px;margin:6px 0 4px;letter-spacing:-.7px}h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px}
+.hero{background:linear-gradient(135deg,#1b3557,#18243a 70%);border:1px solid #2c4a6d;border-radius:22px;padding:20px;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#ffffff0b;border:1px solid #ffffff12;border-radius:15px;padding:12px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:#b5c5d9}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.bot{display:flex;align-items:center;gap:12px}.avatar{width:43px;height:43px;border-radius:14px;background:#233b58;display:grid;place-items:center;font-size:20px}.status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:5px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+button{border:0;border-radius:13px;padding:12px 15px;font-weight:700;color:white;background:var(--blue);font-size:14px;cursor:pointer}button.secondary{background:#26364d;color:#dce8f8}button.ghost{background:transparent;color:#9eb0c8;padding:8px}button.danger{background:#492b37;color:#ffb8c5}.full{width:100%}
+input,textarea,select{width:100%;border:1px solid var(--line);background:#0f1928;color:white;border-radius:12px;padding:13px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--blue)}label{display:block;font-size:12px;color:#b3c2d5;margin:13px 0 7px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#111b2bee;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:#91a2ba;padding:7px 10px;font-size:11px;display:grid;gap:3px;justify-items:center}nav button.active{color:#65b5ff}nav span{font-size:19px}
+.view{display:none}.view.active{display:block}.empty{text-align:center;padding:25px 12px}.empty .big{font-size:35px;margin-bottom:8px}
+.pill{background:#203d35;color:#72e0b5;border-radius:30px;padding:5px 9px;font-size:11px}.notice{border:1px solid #725b2e;background:#342b19;color:#f2d89b;padding:12px;border-radius:13px;font-size:12px;line-height:1.5;margin:12px 0}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.switch{accent-color:var(--blue);width:18px;height:18px}
+@media(min-width:650px){main{padding-top:28px}.hero{padding:26px}.stats{gap:14px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">➤</div>feksgram</div><span class="pill">BOT MANAGER</span></header>
+<main>
+<section id="home" class="view active">
+<div class="eyebrow">ВАША ПАНЕЛЬ УПРАВЛЕНИЯ</div><h1>Добро пожаловать 👋</h1><div class="muted">Управляйте Telegram-ботами в одном месте.</div>
+<div class="hero"><div class="eyebrow">ОБЗОР ПРОЕКТА</div><h2 style="font-size:22px;margin:7px 0">Всё под контролем</h2><div class="muted small">Добавляйте ботов, проверяйте их состояние и настраивайте ответы.</div>
+<div class="stats"><div class="stat"><b id="botCount">0</b><span>Ботов</span></div><div class="stat"><b id="activeCount">0</b><span>Активных</span></div><div class="stat"><b id="ruleCount">0</b><span>Правил</span></div></div></div>
+<div class="row"><h2>Ваши боты</h2><button onclick="show('bots')">Все боты →</button></div><div id="homeBots"></div>
+<div class="card"><h2>Быстрый старт</h2><div class="muted small" style="line-height:1.7">1. Создайте бота через <b>@BotFather</b> в Telegram.<br>2. Скопируйте API-токен.<br>3. Добавьте бота в feksgram для настройки подключения.</div><button class="full" style="margin-top:14px" onclick="show('bots');openAdd()">＋ Добавить бота</button></div>
+</section>
+<section id="bots" class="view"><div class="eyebrow">УПРАВЛЕНИЕ</div><h1>Мои боты</h1><p class="muted">Список подключений и состояние ботов.</p><button class="full" onclick="openAdd()">＋ Подключить бота</button><div id="botList"></div></section>
+<section id="automation" class="view"><div class="eyebrow">АВТОМАТИЗАЦИЯ</div><h1>Автоответы</h1><p class="muted">Создавайте правила ответов для входящих сообщений.</p>
+<div class="card"><h2>Новое правило</h2><label>Ключевое слово или фраза</label><input id="trigger" placeholder="Например: цена"><label>Текст ответа</label><textarea id="reply" rows="3" placeholder="Здравствуйте! Спасибо за сообщение..."></textarea><label>Бот</label><select id="ruleBot"></select><button class="full" style="margin-top:14px" onclick="addRule()">Сохранить правило</button></div><div class="card"><h2>Созданные правила</h2><div id="rules"></div></div></section>
+<section id="analytics" class="view"><div class="eyebrow">ОТЧЁТЫ</div><h1>Аналитика</h1><div class="card"><h2>Активность</h2><div class="stats"><div class="stat"><b id="aBots">0</b><span>Добавлено ботов</span></div><div class="stat"><b id="aRules">0</b><span>Правил ответа</span></div><div class="stat"><b>—</b><span>Сообщений</span></div></div><p class="muted small">Счётчики сообщений появятся после подключения рабочего серверного API.</p></div></section>
+<section id="settings" class="view"><div class="eyebrow">ПРОЕКТ</div><h1>Настройки</h1><div class="card"><h2>feksgram</h2><div class="item row"><span>Версия прототипа</span><b>0.1.0</b></div><div class="item row"><span>Режим</span><span class="pill">Демо</span></div><div class="item row"><span>Хранение</span><span>Локально в браузере</span></div></div><div class="notice">Важно: это интерфейсный прототип. Введённые API-токены не сохраняются и не отправляются. Для реального подключения нужен защищённый сервер.</div><button class="danger full" onclick="if(confirm('Удалить все демо-данные?')){localStorage.removeItem('feksgram_bots');localStorage.removeItem('feksgram_rules');render()}">Сбросить демо-данные</button></section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Главная</button>
+<button data-page="bots" onclick="show('bots')"><span>🤖</span>Боты</button>
+<button data-page="automation" onclick="show('automation')"><span>⚡</span>Автоответы</button>
+<button data-page="analytics" onclick="show('analytics')"><span>▥</span>Аналитика</button>
+<button data-page="settings" onclick="show('settings')"><span>⚙</span>Настройки</button>
+</nav>
+<div id="modal" style="display:none;position:fixed;inset:0;background:#000a;z-index:20;padding:18px;align-items:center;justify-content:center">
+<div class="card" style="width:100%;max-width:440px;margin:auto">
+<div class="row"><h2>Подключить Telegram-бота</h2><button class="ghost" onclick="closeAdd()">✕</button></div>
+<div class="notice">Получите токен у официального бота @BotFather. Не отправляйте его посторонним. В этом демо токен не сохраняется.</div>
+<label>Название бота</label><input id="botName" placeholder="Например, Support Bot">
+<label>Username бота</label><input id="botUser" placeholder="@my_support_bot">
+<label>API-токен (только проверка формы)</label><input id="botToken" type="password" autocomplete="off" placeholder="123456:ABC...">
+<button class="full" style="margin-top:16px" onclick="addBot()">Добавить в демо</button>
+<button class="secondary full" style="margin-top:8px" onclick="closeAdd()">Отмена</button>
+</div></div>
+<script>
+const get=(k)=>JSON.parse(localStorage.getItem(k)||'[]'),set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();window.scrollTo(0,0)}
+function openAdd(){document.getElementById('modal').style.display='flex'}function closeAdd(){document.getElementById('modal').style.display='none';document.getElementById('botToken').value=''}
+function addBot(){let name=document.getElementById('botName').value.trim(),user=document.getElementById('botUser').value.trim(),token=document.getElementById('botToken').value.trim();if(!name||!user||!token){alert('Заполните все поля.');return}let bots=get('feksgram_bots');bots.push({id:Date.now(),name,user:user.startsWith('@')?user:'@'+user,connected:false});set('feksgram_bots',bots);document.getElementById('botName').value='';document.getElementById('botUser').value='';closeAdd();render();alert('Бот добавлен в демонстрационный список. Реального подключения пока нет.')}
+function removeBot(id){if(confirm('Удалить бота из демо-списка?')){set('feksgram_bots',get('feksgram_bots').filter(b=>b.id!==id));render()}}
+function addRule(){let trigger=document.getElementById('trigger').value.trim(),reply=document.getElementById('reply').value.trim(),bot=document.getElementById('ruleBot').value;if(!trigger||!reply){alert('Укажите ключевое слово и ответ.');return}let r=get('feksgram_rules');r.push({id:Date.now(),trigger,reply,bot});set('feksgram_rules',r);document.getElementById('trigger').value='';document.getElementById('reply').value='';render();alert('Правило сохранено локально. Для работы нужен серверный обработчик.')}
+function delRule(id){set('feksgram_rules',get('feksgram_rules').filter(r=>r.id!==id));render()}
+function render(){let bots=get('feksgram_bots'),rules=get('feksgram_rules');document.getElementById('botCount').textContent=bots.length;document.getElementById('activeCount').textContent='0';document.getElementById('ruleCount').textContent=rules.length;document.getElementById('aBots').textContent=bots.length;document.getElementById('aRules').textContent=rules.length;
+let card=b=>`<div class="card row"><div class="bot"><div class="avatar">🤖</div><div><b>${esc(b.name)}</b><div class="muted small">${esc(b.user)}</div><div class="muted small">Демо · не подключён</div></div></div><button class="danger" onclick="removeBot(${b.id})">Удалить</button></div>`;
+document.getElementById('botList').innerHTML=bots.length?bots.map(card).join(''):'<div class="card empty"><div class="big">🤖</div><b>Пока нет ботов</b><p class="muted small">Добавьте первого Telegram-бота.</p></div>';
+document.getElementById('homeBots').innerHTML=bots.length?bots.slice(0,2).map(card).join(''):'<div class="card empty muted small">Список пока пуст</div>';
+document.getElementById('ruleBot').innerHTML=bots.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')||'<option value="">Сначала добавьте бота</option>';
+document.getElementById('rules').innerHTML=rules.length?rules.map(r=>`<div class="item"><div class="row"><b>Если: ${esc(r.trigger)}</b><button class="danger" onclick="delRule(${r.id})">Удалить</button></div><div class="muted small" style="margin-top:6px">${esc(r.reply)}</div></div>`).join(''):'<div class="muted small">Правил пока нет.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script><div style="max-width:760px;margin:0 auto 85px;padding:0 16px"><button id="installPwaBtn" style="display:block;width:100%;padding:14px;border:0;border-radius:14px;background:#3390ec;color:white;font-weight:700" onclick="installFeksgram()">Установить feksgram</button></div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  const btn = document.getElementById('installPwaBtn');
+  if (btn) btn.style.display = 'block';
+});
+async function installFeksgram() {
+  if (!deferredInstallPrompt) {
+    alert('Если приложение уже размещено на HTTPS-хостинге: откройте меню Chrome ⋮ и выберите «Установить приложение» или «Добавить на главный экран».');
+    return;
+  }
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+}
+</script>
+</body></html>
